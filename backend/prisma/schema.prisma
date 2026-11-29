@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model EmailBatch {
+  id                 String      @id @default(uuid())
+  userEmail          String      @map("user_email")
+  startTime          DateTime    @map("start_time")
+  delayBetweenEmails Int         @default(2000) @map("delay_between_emails")
+  hourlyLimit        Int         @default(50) @map("hourly_limit")
+  status             BatchStatus @default(scheduled)
+  createdAt          DateTime    @default(now()) @map("created_at")
+  emails             Email[]
+
+  @@map("email_batches")
+  @@index([userEmail])
+}
+
+model Email {
+  id             String      @id @default(uuid())
+  userEmail      String      @map("user_email")
+  batchId        String      @map("batch_id")
+  batch          EmailBatch  @relation(fields: [batchId], references: [id])
+  toEmail        String      @map("to_email")
+  subject        String
+  body           String
+  scheduledAt    DateTime    @map("scheduled_at")
+  sentAt         DateTime?   @map("sent_at")
+  status         EmailStatus @default(pending)
+  idempotencyKey String      @unique @map("idempotency_key")
+
+  @@map("emails")
+  @@index([userEmail])
+}
+
+enum BatchStatus {
+  scheduled
+  completed
+}
+
+enum EmailStatus {
+  pending
+  sent
+}
