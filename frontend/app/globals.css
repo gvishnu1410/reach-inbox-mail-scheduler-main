@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #000000;
+  --primary: #2563eb;
+  --secondary: #f8fafc;
+}
+
+/* Force layout safety even if Tailwind fails temporarily */
+body {
+  margin: 0;
+  padding: 0;
+  color: #000000;
+  background-color: #f8f9fa;
+  -webkit-font-smoothing: antialiased;
+}
+
+header+main {
+  display: block;
+  width: 100%;
+  margin-top: 100px;
+  /* Safety fallback for header height */
+}
